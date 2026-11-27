@@ -1,0 +1,1126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Energy | AI Forecasting Platform</title>
+
+    <meta name="description"
+          content="AI-powered electricity demand forecasting and energy analytics platform.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- WEATHER ANALYTICS STYLING -->
+    <style>
+        .weather-stat {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-left: 4px solid #ffc400;
+            border-radius: 10px;
+            padding: 17px;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .weather-stat span {
+            color: #777777;
+            font-size: 13px;
+        }
+
+        .weather-stat strong {
+            color: #111111;
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        #weatherVariableSelect {
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #111111;
+            min-width: 190px;
+            cursor: pointer;
+        }
+
+        #weatherAnalyticsRoot {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #weatherAnalyticsRoot .panel {
+            min-width: 0;
+        }
+
+        #weatherStatus {
+            padding: 14px;
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #555555;
+        }
+
+        .weather-chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+        }
+
+        @media (max-width: 600px) {
+            #weatherVariableSelect {
+                width: 100%;
+            }
+
+            .weather-chart-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- ==================================================
+         SIDEBAR
+    ================================================== -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+
+            <div>
+                <h2>SmartEnergy</h2>
+                <span>AI Forecasting Platform</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="navigation">
+
+            <a href="#" class="nav-link active" data-page="overview">
+                <span class="nav-icon">▦</span>
+                <span>Overview</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="forecast">
+                <span class="nav-icon">↗</span>
+                <span>Demand Forecast</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="historical">
+                <span class="nav-icon">◷</span>
+                <span>Historical Analytics</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="weather">
+                <span class="nav-icon">☁</span>
+                <span>Weather Analytics</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="risk">
+                <span class="nav-icon">⚠</span>
+                <span>Risk Monitoring</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="advisory">
+                <span class="nav-icon">✧</span>
+                <span>Energy Advisory</span>
+            </a>
+
+            <a href="#" class="nav-link" data-page="model">
+                <span class="nav-icon">◈</span>
+                <span>Model Insights</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+
+                <div>
+                    <strong>System Interface</strong>
+                    <small>Frontend initialized</small>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                Academic Project · 2026
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ==================================================
+         MAIN CONTENT
+    ================================================== -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-button" id="menuButton">
+                    ☰
+                </button>
+
+                <div>
+                    <p class="breadcrumb">
+                        SmartEnergy /
+                        <span id="breadcrumbPage">Overview</span>
+                    </p>
+
+                    <h1 id="pageHeading">Dashboard Overview</h1>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display" id="currentDate">
+                    Loading date...
+                </div>
+
+                <div class="profile">
+
+                    <div class="profile-avatar">AI</div>
+
+                    <div class="profile-details">
+                        <strong>Energy Analytics</strong>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- ==================================================
+             CONTENT PAGES
+        ================================================== -->
+
+        <div class="content-wrapper">
+
+
+            <!-- ==================================================
+                 1. OVERVIEW PAGE
+            ================================================== -->
+
+            <section class="page-section active" id="overview">
+
+                <div class="welcome-section">
+
+                    <div>
+                        <h2>Energy Intelligence Dashboard</h2>
+
+                        <p>
+                            Monitor historical electricity demand,
+                            machine learning forecasts and demand risk.
+                        </p>
+                    </div>
+
+                    <div class="data-period">
+                        <span class="period-dot"></span>
+                        Historical dataset
+                    </div>
+
+                </div>
+
+
+                <!-- KPI CARDS -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Historical Records</span>
+                            <div class="stat-icon blue">▦</div>
+                        </div>
+
+                        <h2 id="totalRecords">—</h2>
+                        <p>Available demand observations</p>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Average Peak Demand</span>
+                            <div class="stat-icon purple">ϟ</div>
+                        </div>
+
+                        <h2 id="averageDemand">—</h2>
+                        <p>Historical average · MW</p>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Maximum Peak Demand</span>
+                            <div class="stat-icon orange">↗</div>
+                        </div>
+
+                        <h2 id="maximumDemand">—</h2>
+                        <p>Highest recorded demand · MW</p>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Latest Recorded Demand</span>
+                            <div class="stat-icon green">◷</div>
+                        </div>
+
+                        <h2 id="latestDemand">—</h2>
+                        <p id="latestDate">Historical observation</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DEMAND CHART AND FORECAST -->
+
+                <div class="dashboard-grid">
+
+                    <div class="panel demand-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Electricity Demand Trend</h3>
+                                <p>Historical daily peak demand</p>
+                            </div>
+
+                            <span class="panel-tag">
+                                Historical data
+                            </span>
+
+                        </div>
+
+                        <div class="chart-container">
+
+                            <canvas id="demandChart"></canvas>
+
+                            <div class="chart-empty" id="demandChartEmpty">
+                                Waiting for historical data...
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="panel forecast-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Next-Day Forecast</h3>
+                                <p>Ridge Regression model</p>
+                            </div>
+
+                            <div class="forecast-icon">↗</div>
+
+                        </div>
+
+                        <div class="forecast-content">
+
+                            <span class="forecast-label">
+                                Predicted Peak Demand
+                            </span>
+
+                            <h2 id="forecastDemand">
+                                — <small>MW</small>
+                            </h2>
+
+                            <div class="forecast-date">
+                                Forecast date:
+                                <strong id="forecastDate">
+                                    Not available
+                                </strong>
+                            </div>
+
+                            <div class="forecast-divider"></div>
+
+                            <div class="forecast-meta">
+                                <span>Algorithm</span>
+                                <strong>Ridge Regression</strong>
+                            </div>
+
+                            <div class="forecast-meta">
+                                <span>Regularization</span>
+                                <strong>Alpha = 0.1</strong>
+                            </div>
+
+                            <div class="forecast-meta">
+                                <span>Forecast type</span>
+                                <strong>Daily peak demand</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RISK AND ADVISORY -->
+
+                <div class="dashboard-grid bottom-grid">
+
+                    <div class="panel risk-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Demand Risk Status</h3>
+                                <p>
+                                    Historical percentile-based classification
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="risk-content" id="riskContent">
+
+                            <div class="empty-state">
+                                Risk assessment is waiting for backend data.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="panel advisory-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Energy Advisory</h3>
+                                <p>
+                                    Recommendation based on predicted demand
+                                </p>
+                            </div>
+
+                            <span class="advisory-icon">✧</span>
+
+                        </div>
+
+                        <div id="advisoryContent" class="advisory-content">
+
+                            <div class="empty-state">
+                                Advisory information will appear when the
+                                forecasting and risk services are connected.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 2. DEMAND FORECAST PAGE
+            ================================================== -->
+
+            <section class="page-section" id="forecast">
+
+                <div class="page-intro">
+
+                    <h2>AI Demand Forecasting</h2>
+
+                    <p>
+                        Next-day daily peak electricity demand prediction.
+                    </p>
+
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Forecast Results</h3>
+                            <p>Production Ridge Regression model</p>
+                        </div>
+
+                    </div>
+
+                    <div id="forecastPageContent" class="page-placeholder">
+                        Forecast data will be loaded from the Flask API.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 3. HISTORICAL ANALYTICS PAGE
+            ================================================== -->
+
+            <section class="page-section" id="historical">
+
+                <div class="page-intro">
+
+                    <h2>Historical Analytics</h2>
+
+                    <p>
+                        Explore historical electricity demand patterns.
+                    </p>
+
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Historical Demand Analysis</h3>
+                            <p>Daily, monthly and weekly patterns</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="filter-row">
+
+                        <label>
+                            Start date
+                            <input type="date" id="startDate">
+                        </label>
+
+                        <label>
+                            End date
+                            <input type="date" id="endDate">
+                        </label>
+
+                        <button class="primary-button" id="applyFilter">
+                            Apply Filter
+                        </button>
+
+                    </div>
+
+
+                    <div class="chart-container large-chart">
+
+                        <canvas id="historicalChart"></canvas>
+
+                        <div class="chart-empty" id="historicalChartEmpty">
+                            Historical chart will appear here.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 4. WEATHER ANALYTICS PAGE
+            ================================================== -->
+
+            <section class="page-section" id="weather">
+
+                <div class="page-intro">
+
+                    <h2>Weather Analytics</h2>
+
+                    <p>
+                        Explore how historical weather conditions relate
+                        to daily electricity demand in Delhi.
+                    </p>
+
+                </div>
+
+
+                <!-- WEATHER ROOT -->
+
+                <div id="weatherAnalyticsRoot">
+
+
+                    <!-- API STATUS -->
+
+                    <div id="weatherStatus">
+
+                        Loading historical weather data...
+
+                    </div>
+
+
+                    <!-- WEATHER KPI CARDS -->
+
+                    <div id="weatherStats"
+                         style="display:grid;
+                         grid-template-columns:
+                         repeat(auto-fit,minmax(160px,1fr));
+                         gap:14px;margin-bottom:20px;">
+
+                        <div class="weather-stat">
+
+                            <span>Weather Variable</span>
+                            <strong id="weatherVariableName">—</strong>
+
+                        </div>
+
+
+                        <div class="weather-stat">
+
+                            <span>Average Value</span>
+                            <strong id="weatherMean">—</strong>
+
+                        </div>
+
+
+                        <div class="weather-stat">
+
+                            <span>Minimum Value</span>
+                            <strong id="weatherMinimum">—</strong>
+
+                        </div>
+
+
+                        <div class="weather-stat">
+
+                            <span>Maximum Value</span>
+                            <strong id="weatherMaximum">—</strong>
+
+                        </div>
+
+
+                        <div class="weather-stat">
+
+                            <span>Correlation with Demand</span>
+                            <strong id="weatherCorrelation">—</strong>
+
+                        </div>
+
+
+                        <div class="weather-stat">
+
+                            <span>Valid Records</span>
+                            <strong id="weatherRecordCount">—</strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- WEATHER VS DEMAND CHART -->
+
+                    <div class="panel"
+                         style="padding:20px;margin-bottom:20px;">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Weather vs Electricity Demand</h3>
+
+                                <p>
+                                    Historical daily weather-demand relationship
+                                </p>
+                            </div>
+
+
+                            <select id="weatherVariableSelect">
+
+                                <option value="">
+                                    Loading variables...
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="weather-chart-container">
+
+                            <canvas id="weatherScatterChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MONTHLY WEATHER ANALYSIS -->
+
+                    <div class="panel"
+                         style="padding:20px;margin-bottom:20px;">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Monthly Weather and Demand Trends</h3>
+
+                                <p>
+                                    Compare monthly average electricity demand
+                                    with the selected weather variable.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="weather-chart-container">
+
+                            <canvas id="monthlyWeatherChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- WEATHER DATASET INFORMATION -->
+
+                    <div class="panel"
+                         style="padding:20px;margin-bottom:20px;">
+
+                        <div class="panel-header">
+
+                            <div>
+                                <h3>Weather Dataset Information</h3>
+
+                                <p>
+                                    Historical data coverage and summary
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div id="weatherDatasetInfo">
+                            Waiting for weather data...
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            
+            
+            
+           
+<!-- RISK MONITORING PAGE -->
+<section class="page-section" id="risk">
+
+    <div class="page-intro">
+        <h2>Risk Monitoring</h2>
+        <p>
+            Monitor predicted electricity demand against historical
+            demand thresholds to identify potential risks.
+        </p>
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-header">
+            <div>
+                <h3>Demand Risk Monitoring</h3>
+                <p>Historical threshold-based risk classification</p>
+            </div>
+        </div>
+
+        <div id="riskPageContent" class="risk-content">
+            <div class="empty-state">
+                Loading demand risk assessment...
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+
+            
+
+<!-- ENERGY ADVISORY PAGE -->
+<section class="page-section" id="advisory">
+
+    <div class="page-intro">
+        <h2>Energy Advisory</h2>
+        <p>
+            Demand-management recommendations based on predicted
+            electricity demand and historical risk classification.
+        </p>
+    </div>
+
+    <div class="panel" style="padding:24px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Energy Recommendation Center</h3>
+                <p>Rule-based demand advisory system</p>
+            </div>
+
+            <span class="advisory-icon">✧</span>
+        </div>
+
+        <div style="margin-top:24px;">
+
+            <h3>Recommended Action</h3>
+
+            <div id="advisoryPageContent"
+                 class="advisory-content"
+                 style="margin-top:14px;padding:18px;
+                        border-radius:10px;background:#fff9df;
+                        line-height:1.8;">
+
+                Loading energy recommendations...
+
+            </div>
+
+        </div>
+
+        <div style="margin-top:28px;
+                    border-top:1px solid #eeeeee;
+                    padding-top:20px;">
+
+            <h3>Recommendation Methodology</h3>
+
+            <p style="color:#666;line-height:1.8;margin-top:12px;">
+
+                Recommendations are generated using predefined rules
+                that evaluate predicted electricity demand against
+                historical high-demand and critical-demand thresholds.
+                They are advisory suggestions intended to support
+                energy planning and monitoring.
+
+            </p>
+
+        </div>
+
+        <div style="margin-top:18px;">
+
+            <small style="color:#888;line-height:1.7;">
+
+                These recommendations do not automatically control
+                electrical equipment or guarantee energy savings.
+
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+            
+<!-- ==================================================
+     7. MODEL INSIGHTS PAGE
+================================================== -->
+
+<section class="page-section" id="model">
+
+    <div class="page-intro">
+        <h2>Model Insights</h2>
+        <p>
+            Explore machine learning performance, model comparisons,
+            cross-validation and prediction accuracy.
+        </p>
+    </div>
+
+    <!-- API STATUS -->
+    <div id="modelApiStatus"
+         style="padding:14px;background:#fff;
+                border:1px solid #e5e5e5;
+                border-radius:10px;margin-bottom:20px;">
+        Loading model evaluation results...
+    </div>
+
+    <!-- SELECTED MODEL -->
+    <div class="panel" style="padding:22px;margin-bottom:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Selected Production Model</h3>
+                <p>Production forecasting pipeline</p>
+            </div>
+        </div>
+
+        <h2 id="modelName">Ridge Regression</h2>
+
+        <div class="model-information">
+
+            <div class="model-item">
+                <span>Algorithm</span>
+                <strong id="modelAlgorithm">Ridge Regression</strong>
+            </div>
+
+            <div class="model-item">
+                <span>Regularization Alpha</span>
+                <strong id="modelAlpha">0.1</strong>
+            </div>
+
+            <div class="model-item">
+                <span>Feature Scaling</span>
+                <strong id="modelScaling">StandardScaler</strong>
+            </div>
+
+            <div class="model-item">
+                <span>Target Variable</span>
+                <strong id="modelTarget">POWER_DEMAND</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE METRICS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Mean Absolute Error</span>
+            </div>
+            <h2 id="modelMae">—</h2>
+            <p>MAE · MW</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Root Mean Squared Error</span>
+            </div>
+            <h2 id="modelRmse">—</h2>
+            <p>RMSE · MW</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>R-Squared</span>
+            </div>
+            <h2 id="modelR2">—</h2>
+            <p>Coefficient of determination</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Test Observations</span>
+            </div>
+            <h2 id="modelTestRecords">—</h2>
+            <p>Chronological holdout records</p>
+        </div>
+
+    </div>
+
+    <!-- TEST PERIOD -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Evaluation Period</h3>
+                <p>Chronological testing information</p>
+            </div>
+        </div>
+
+        <div class="model-information">
+
+            <div class="model-item">
+                <span>Test Start Date</span>
+                <strong id="modelTestStart">—</strong>
+            </div>
+
+            <div class="model-item">
+                <span>Test End Date</span>
+                <strong id="modelTestEnd">—</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODEL COMPARISON CHART -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Model Performance Comparison</h3>
+                <p>MAE and RMSE across evaluated models</p>
+            </div>
+        </div>
+
+        <div style="position:relative;height:380px;">
+            <canvas id="modelComparisonChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- MODEL COMPARISON TABLE -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Model Evaluation Results</h3>
+                <p>Chronological test-set comparison</p>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%;border-collapse:collapse;
+                          text-align:left;">
+
+                <thead>
+                    <tr>
+                        <th style="padding:12px;">Model</th>
+                        <th style="padding:12px;">MAE (MW)</th>
+                        <th style="padding:12px;">RMSE (MW)</th>
+                        <th style="padding:12px;">R²</th>
+                    </tr>
+                </thead>
+
+                <tbody id="modelComparisonTableBody">
+                    <tr>
+                        <td colspan="4" style="padding:15px;">
+                            Loading model comparison...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- CROSS VALIDATION -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Cross-Validation Performance</h3>
+                <p>Time-series cross-validation RMSE</p>
+            </div>
+        </div>
+
+        <div style="position:relative;height:380px;">
+            <canvas id="crossValidationChart"></canvas>
+        </div>
+
+        <p style="color:#777;font-size:13px;margin-top:15px;">
+            Cross-validation scores are reported separately from
+            chronological holdout test results.
+        </p>
+
+    </div>
+
+    <!-- ACTUAL VS PREDICTED -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Actual vs Predicted Demand</h3>
+                <p>Ridge Regression and Naive Baseline</p>
+            </div>
+        </div>
+
+        <div style="position:relative;height:380px;">
+            <canvas id="actualPredictedChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- METHODOLOGY -->
+    <div class="panel" style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Model Evaluation Methodology</h3>
+            </div>
+        </div>
+
+        <p style="line-height:1.8;color:#666;">
+            The production model uses Ridge Regression with StandardScaler
+            and a regularization parameter of 0.1. Model performance was
+            evaluated using a chronological holdout test set consisting
+            of 136 observations. MAE, RMSE and R² are used to evaluate
+            prediction accuracy and model fit.
+        </p>
+
+        <p id="modelEvaluationNote"
+           style="line-height:1.8;color:#777;font-size:13px;">
+            Evaluation information will be loaded from the backend.
+        </p>
+
+        <p style="line-height:1.8;color:#777;font-size:13px;">
+            Model comparisons and cross-validation results represent
+            different experiments and should be interpreted separately.
+            The production forecast is based on the saved Ridge Regression
+            pipeline.
+        </p>
+
+    </div>
+
+</section>
+
+
+        <!-- ==================================================
+             FOOTER
+        ================================================== -->
+
+        <footer class="main-footer">
+
+            <span>
+                AI-Powered Smart Energy Forecasting Platform
+            </span>
+
+            <span>
+                Academic Project · Information Science and Engineering
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- ==================================================
+     JAVASCRIPT
+================================================== -->
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

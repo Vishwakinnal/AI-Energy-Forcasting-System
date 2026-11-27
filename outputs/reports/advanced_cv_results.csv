@@ -1,0 +1,4 @@
+Model,CV_RMSE,Best_Parameters
+Random Forest,445.01430860758865,"{'max_depth': None, 'min_samples_leaf': 2, 'n_estimators': 200}"
+Extra Trees,420.9297648057326,"{'max_depth': None, 'min_samples_leaf': 2, 'n_estimators': 400}"
+HistGradientBoosting,483.04485505770253,"{'l2_regularization': 1.0, 'learning_rate': 0.07, 'max_iter': 200, 'max_leaf_nodes': 7}"

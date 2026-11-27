@@ -1,0 +1,85 @@
+
+AI-POWERED SMART ENERGY FORECASTING
+FEATURE ENGINEERING REPORT
+========================================
+
+Original cleaned records: 857
+Full calendar days: 872
+Final supervised records: 676
+
+Target:
+POWER_DEMAND
+
+Forecast horizon:
+One day ahead
+
+Demand lag features:
+DEMAND_LAG_1, DEMAND_LAG_2, DEMAND_LAG_3,
+DEMAND_LAG_7, DEMAND_LAG_14
+
+Rolling features:
+7-day demand mean
+14-day demand mean
+7-day demand standard deviation
+
+Historical weather variables:
+['temp', 'humidity', 'precip', 'windspeed', 'solarradiation']
+
+Weather observations are shifted to use historical information only.
+
+Calendar features:
+Month, weekday, day of year, weekend indicator,
+cyclical month, weekday and day-of-year encodings.
+
+Total model features: 28
+
+Feature columns:
+['DEMAND_LAG_1', 'DEMAND_LAG_2', 'DEMAND_LAG_3', 'DEMAND_LAG_7', 'DEMAND_LAG_14', 'DEMAND_ROLLING_MEAN_7', 'DEMAND_ROLLING_MEAN_14', 'DEMAND_ROLLING_STD_7', 'MONTH', 'DAY_OF_WEEK', 'DAY_OF_YEAR', 'IS_WEEKEND', 'MONTH_SIN', 'MONTH_COS', 'WEEKDAY_SIN', 'WEEKDAY_COS', 'DAY_OF_YEAR_SIN', 'DAY_OF_YEAR_COS', 'TEMP_LAG_1', 'TEMP_ROLLING_MEAN_3', 'HUMIDITY_LAG_1', 'HUMIDITY_ROLLING_MEAN_3', 'PRECIP_LAG_1', 'PRECIP_ROLLING_MEAN_3', 'WINDSPEED_LAG_1', 'WINDSPEED_ROLLING_MEAN_3', 'SOLARRADIATION_LAG_1', 'SOLARRADIATION_ROLLING_MEAN_3']
+
+Target statistics:
+count     676.000000
+mean     5213.468935
+std      1289.457947
+min      2444.000000
+25%      4021.750000
+50%      5133.500000
+75%      6247.750000
+max      8568.000000
+
+Missing values in final feature dataset:
+DATE                             0
+POWER_DEMAND                     0
+DEMAND_LAG_1                     0
+DEMAND_LAG_2                     0
+DEMAND_LAG_3                     0
+DEMAND_LAG_7                     0
+DEMAND_LAG_14                    0
+DEMAND_ROLLING_MEAN_7            0
+DEMAND_ROLLING_MEAN_14           0
+DEMAND_ROLLING_STD_7             0
+MONTH                            0
+DAY_OF_WEEK                      0
+DAY_OF_YEAR                      0
+IS_WEEKEND                       0
+MONTH_SIN                        0
+MONTH_COS                        0
+WEEKDAY_SIN                      0
+WEEKDAY_COS                      0
+DAY_OF_YEAR_SIN                  0
+DAY_OF_YEAR_COS                  0
+TEMP_LAG_1                       0
+TEMP_ROLLING_MEAN_3              0
+HUMIDITY_LAG_1                   0
+HUMIDITY_ROLLING_MEAN_3          0
+PRECIP_LAG_1                     0
+PRECIP_ROLLING_MEAN_3            0
+WINDSPEED_LAG_1                  0
+WINDSPEED_ROLLING_MEAN_3         0
+SOLARRADIATION_LAG_1             0
+SOLARRADIATION_ROLLING_MEAN_3    0
+
+Output:
+C:\Users\Vishwanath\Downloads\AI_Smart_Energy_Forecasting\data\processed\feature_dataset.csv
+
+No missing demand or weather values were fabricated.
+No future target-day weather observations were used.

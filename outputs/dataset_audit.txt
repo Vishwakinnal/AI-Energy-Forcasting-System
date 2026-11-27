@@ -1,0 +1,53 @@
+DELHI ELECTRICITY DATASET AUDIT
+==================================================
+
+Dataset shape: (870, 35)
+Date column: DATE
+Target column: POWER_DEMAND
+First date: 2022-05-01 00:00:00
+Last date: 2024-09-18 00:00:00
+Duplicate rows: 0
+Missing demand values: 0
+Zero-demand records: 13
+Negative-demand records: 0
+Missing calendar dates: 2
+
+MISSING VALUES BY COLUMN:
+preciptype    594
+
+COLUMN DATA TYPES:
+DATE                datetime64[us]
+POWER_DEMAND                 int64
+name                           str
+datetime                       str
+tempmax                    float64
+tempmin                    float64
+temp                       float64
+feelslikemax               float64
+feelslikemin               float64
+feelslike                  float64
+dew                        float64
+humidity                   float64
+precip                     float64
+precipprob                   int64
+precipcover                float64
+preciptype                     str
+snow                         int64
+snowdepth                    int64
+windgust                   float64
+windspeed                  float64
+winddir                    float64
+sealevelpressure           float64
+cloudcover                 float64
+visibility                 float64
+solarradiation             float64
+solarenergy                float64
+uvindex                      int64
+severerisk                   int64
+sunrise                        str
+sunset                         str
+moonphase                  float64
+conditions                     str
+description                    str
+icon                           str
+stations                       str

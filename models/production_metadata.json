@@ -1,0 +1,12 @@
+{
+    "model_name": "Ridge Regression",
+    "algorithm": "Ridge",
+    "alpha": 0.1,
+    "scaling": "StandardScaler",
+    "target": "POWER_DEMAND",
+    "training_records": 676,
+    "number_of_features": 28,
+    "training_start_date": "2022-05-15",
+    "training_end_date": "2024-09-18",
+    "purpose": "Production forecasting model"
+}

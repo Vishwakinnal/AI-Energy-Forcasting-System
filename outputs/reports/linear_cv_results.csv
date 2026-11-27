@@ -1,0 +1,5 @@
+Model,CV_RMSE
+Naive Baseline,278.6570676117396
+Seasonal Naive,540.1751305372137
+Linear Regression,1046.0312273923403
+Ridge Regression,365.76050784713334

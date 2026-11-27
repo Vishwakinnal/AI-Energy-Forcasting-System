@@ -1,0 +1,68 @@
+
+AI-POWERED SMART ENERGY FORECASTING
+DATA CLEANING REPORT
+========================================
+
+Original records: 870
+Records after invalid date/demand removal: 870
+Invalid records excluded: 0
+Zero-demand records excluded: 13
+Negative-demand records identified: 0
+Final modelling records: 857
+
+Columns removed:
+['preciptype', 'name', 'datetime', 'sunrise', 'sunset', 'description', 'stations']
+
+Final columns:
+['DATE', 'POWER_DEMAND', 'tempmax', 'tempmin', 'temp', 'feelslikemax', 'feelslikemin', 'feelslike', 'dew', 'humidity', 'precip', 'precipprob', 'precipcover', 'snow', 'snowdepth', 'windgust', 'windspeed', 'winddir', 'sealevelpressure', 'cloudcover', 'visibility', 'solarradiation', 'solarenergy', 'uvindex', 'severerisk', 'moonphase', 'conditions', 'icon']
+
+Date range:
+2022-05-01 00:00:00 to 2024-09-18 00:00:00
+
+Target column: POWER_DEMAND
+
+Target statistics:
+count     857.000000
+mean     5215.882147
+std      1268.938236
+min      2444.000000
+25%      4022.000000
+50%      5115.000000
+75%      6255.000000
+max      8568.000000
+
+Missing values in final dataset:
+DATE                0
+POWER_DEMAND        0
+tempmax             0
+tempmin             0
+temp                0
+feelslikemax        0
+feelslikemin        0
+feelslike           0
+dew                 0
+humidity            0
+precip              0
+precipprob          0
+precipcover         0
+snow                0
+snowdepth           0
+windgust            0
+windspeed           0
+winddir             0
+sealevelpressure    0
+cloudcover          0
+visibility          0
+solarradiation      0
+solarenergy         0
+uvindex             0
+severerisk          0
+moonphase           0
+conditions          0
+icon                0
+
+Important:
+- Original raw dataset was not modified.
+- Missing calendar dates were not artificially filled.
+- Zero-demand records were preserved in a separate audit file.
+- Missing weather values, if any, were not automatically imputed.
