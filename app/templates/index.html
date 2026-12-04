@@ -1,11 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Smart Energy | AI Forecasting Platform</title>
+    <title>SmartEnergy | AI-Powered Energy Intelligence Platform</title>
+
+    <meta name="description"
+        content="SmartEnergy is an AI-powered electricity demand forecasting, historical analytics, weather analysis, risk monitoring and energy advisory platform.">
+
+    <link rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='images/logo.png') }}">
 
     <meta name="description"
           content="AI-powered electricity demand forecasting and energy analytics platform.">
@@ -84,6 +90,75 @@
                 height: 280px;
             }
         }
+
+        /* RISK MONITORING AND ENERGY ADVISORY */
+        .risk-page-grid,
+        .advisory-rule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .risk-level-card,
+        .advisory-rule-card {
+            background: #ffffff;
+            border: 1px solid #e7e7e7;
+            border-radius: 10px;
+            padding: 16px;
+            min-width: 0;
+        }
+        .risk-level-card h4,
+        .advisory-rule-card h4 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: #222222;
+        }
+        .risk-level-card p,
+        .advisory-rule-card p {
+            margin: 0;
+            color: #666666;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+        .risk-level-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+        .risk-level-normal { background: #e8f6ed; color: #237342; }
+        .risk-level-high { background: #fff3d8; color: #956300; }
+        .risk-level-critical { background: #fde8e7; color: #a52d28; }
+        .risk-page-note,
+        .advisory-disclaimer {
+            margin-top: 18px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            background: #f6f7f9;
+            color: #626262;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .risk-content,
+        .advisory-content {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .advisory-rule-card strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #222222;
+        }
+        @media (max-width: 600px) {
+            .risk-page-grid,
+            .advisory-rule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
     </style>
 </head>
 
@@ -97,14 +172,28 @@
 
     <aside class="sidebar" id="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">⚡</div>
+        <!-- SMARTENERGY PRODUCT BRAND -->
 
-            <div>
-                <h2>SmartEnergy</h2>
-                <span>AI Forecasting Platform</span>
-            </div>
-        </div>
+<div class="brand">
+
+    <div class="brand-logo-wrap">
+        <img
+            src="{{ url_for('static', filename='images/logo.png') }}"
+            alt="SmartEnergy Logo"
+            class="brand-logo">
+    </div>
+
+    <div class="brand-copy">
+
+        <h2>SmartEnergy</h2>
+
+        <span>AI Energy Intelligence</span>
+
+        <small>Forecasting & Analytics</small>
+
+    </div>
+
+</div>
 
         <div class="sidebar-label">MAIN MENU</div>
 
@@ -159,8 +248,12 @@
             </div>
 
             <div class="sidebar-footer">
-                Academic Project · 2026
-            </div>
+
+    <strong>Smarter Energy. Better Decisions.</strong>
+
+    <small>Academic Project · 2026</small>
+
+</div>
 
         </div>
 
@@ -201,11 +294,11 @@
 
                 <div class="profile">
 
-                    <div class="profile-avatar">AI</div>
+                    <div class="profile-avatar">SE</div>
 
                     <div class="profile-details">
-                        <strong>Energy Analytics</strong>
-                        <small>Administrator</small>
+                        <strong>SmartEnergy</strong>
+                        <small>Energy Intelligence Suite</small>
                     </div>
 
                 </div>
@@ -450,102 +543,364 @@
             </section>
 
 
-            <!-- ==================================================
-                 2. DEMAND FORECAST PAGE
-            ================================================== -->
+            
+<!-- ==================================================
+     2. DEMAND FORECAST PAGE
+================================================== -->
 
-            <section class="page-section" id="forecast">
+<section class="page-section" id="forecast">
 
-                <div class="page-intro">
+    <div class="page-intro">
+        <h2>AI Demand Forecasting</h2>
+        <p>
+            Next-day daily peak electricity demand prediction
+            using the production Ridge Regression model.
+        </p>
+    </div>
 
-                    <h2>AI Demand Forecasting</h2>
+    <div id="forecastPageContent">
 
-                    <p>
-                        Next-day daily peak electricity demand prediction.
-                    </p>
+        <!-- MAIN FORECAST CARD -->
 
+        <div class="panel forecast-result-card"
+             style="padding:25px;margin-bottom:20px;">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Next-Day Forecast Results</h3>
+                    <p>Production machine learning prediction</p>
                 </div>
 
-                <div class="panel">
+                <span id="forecastRiskBadge"
+                      class="risk-badge normal">
+                    Loading...
+                </span>
+            </div>
 
-                    <div class="panel-header">
+            <div style="background:#111;border-radius:12px;
+                        padding:28px;margin-top:20px;">
 
-                        <div>
-                            <h3>Forecast Results</h3>
-                            <p>Production Ridge Regression model</p>
-                        </div>
+                <span style="color:#ccc;font-size:14px;">
+                    Predicted Daily Peak Demand
+                </span>
 
-                    </div>
+                <h1 id="forecastMainDemand"
+                    style="font-size:clamp(32px,5vw,52px);
+                           color:#ffc400;margin:15px 0;">
+                    Loading...
+                </h1>
 
-                    <div id="forecastPageContent" class="page-placeholder">
-                        Forecast data will be loaded from the Flask API.
-                    </div>
+                <p style="color:#ddd;">
+                    Forecast date:
+                    <strong id="forecastDateMain">
+                        Not available
+                    </strong>
+                </p>
 
+            </div>
+
+        </div>
+
+
+        <!-- FORECAST STATISTICS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Historical Average Demand</span>
                 </div>
 
-            </section>
+                <h2 id="forecastHistoricalAverage">—</h2>
+                <p>MW</p>
+            </div>
 
-
-            <!-- ==================================================
-                 3. HISTORICAL ANALYTICS PAGE
-            ================================================== -->
-
-            <section class="page-section" id="historical">
-
-                <div class="page-intro">
-
-                    <h2>Historical Analytics</h2>
-
-                    <p>
-                        Explore historical electricity demand patterns.
-                    </p>
-
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>High-Demand Threshold</span>
                 </div>
 
-                <div class="panel">
+                <h2 id="forecastHighThreshold">—</h2>
+                <p>MW</p>
+            </div>
 
-                    <div class="panel-header">
-
-                        <div>
-                            <h3>Historical Demand Analysis</h3>
-                            <p>Daily, monthly and weekly patterns</p>
-                        </div>
-
-                    </div>
-
-
-                    <div class="filter-row">
-
-                        <label>
-                            Start date
-                            <input type="date" id="startDate">
-                        </label>
-
-                        <label>
-                            End date
-                            <input type="date" id="endDate">
-                        </label>
-
-                        <button class="primary-button" id="applyFilter">
-                            Apply Filter
-                        </button>
-
-                    </div>
-
-
-                    <div class="chart-container large-chart">
-
-                        <canvas id="historicalChart"></canvas>
-
-                        <div class="chart-empty" id="historicalChartEmpty">
-                            Historical chart will appear here.
-                        </div>
-
-                    </div>
-
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Critical-Demand Threshold</span>
                 </div>
 
-            </section>
+                <h2 id="forecastCriticalThreshold">—</h2>
+                <p>MW</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Margin to High Threshold</span>
+                </div>
+
+                <h2 id="forecastHighMargin">—</h2>
+                <p>MW</p>
+            </div>
+
+        </div>
+
+
+        <!-- MODEL DETAILS -->
+
+        <div class="panel"
+             style="padding:22px;margin-top:20px;">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Forecast Model Information</h3>
+                    <p>Selected production model configuration</p>
+                </div>
+            </div>
+
+            <div class="model-information">
+
+                <div class="model-item">
+                    <span>Algorithm</span>
+                    <strong id="forecastModelName">—</strong>
+                </div>
+
+                <div class="model-item">
+                    <span>Regularization Alpha</span>
+                    <strong id="forecastModelAlpha">—</strong>
+                </div>
+
+                <div class="model-item">
+                    <span>Forecast Frequency</span>
+                    <strong>Daily</strong>
+                </div>
+
+                <div class="model-item">
+                    <span>Forecast Horizon</span>
+                    <strong>Next Day</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORECAST INTERPRETATION -->
+
+        <div class="panel"
+             style="padding:22px;margin-top:20px;">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Forecast Interpretation</h3>
+                    <p>Understanding the predicted demand</p>
+                </div>
+            </div>
+
+            <p id="forecastInterpretation"
+               style="line-height:1.8;color:#666;">
+                Forecast interpretation will be loaded from the backend.
+            </p>
+
+            <p style="line-height:1.8;color:#888;font-size:13px;
+                      margin-top:15px;">
+                Forecast based on historical data available through
+                <strong id="forecastAsOfDate">—</strong>.
+                This is a historical demonstration, not a live prediction.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HISTORICAL ANALYTICS PAGE -->
+
+<!-- ==================================================
+     3. HISTORICAL ANALYTICS PAGE
+================================================== -->
+
+<section class="page-section" id="historical">
+
+    <div class="page-intro">
+        <h2>Historical Analytics</h2>
+        <p>
+            Explore daily, monthly and weekly electricity
+            demand patterns using historical Delhi data.
+        </p>
+    </div>
+
+    <!-- DATE FILTER -->
+    <div class="panel" style="padding:22px;margin-bottom:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Historical Date Selection</h3>
+                <p>Select a time period to analyse demand</p>
+            </div>
+        </div>
+
+        <div class="filter-row">
+
+            <label>
+                Start date
+                <input type="date" id="startDate">
+            </label>
+
+            <label>
+                End date
+                <input type="date" id="endDate">
+            </label>
+
+            <button class="primary-button" id="applyFilter">
+                Apply Filter
+            </button>
+
+        </div>
+
+        <p id="historicalFilterStatus"
+           style="color:#777;font-size:13px;margin-top:12px;">
+            Displaying all available historical observations.
+        </p>
+
+    </div>
+
+
+    <!-- HISTORICAL KPI CARDS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span>Total Observations</span>
+            </div>
+
+            <h2 id="historicalRecordCount">—</h2>
+            <p>Valid historical records</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span>Average Demand</span>
+            </div>
+
+            <h2 id="historicalMeanDemand">—</h2>
+            <p>MW</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span>Maximum Demand</span>
+            </div>
+
+            <h2 id="historicalMaxDemand">—</h2>
+            <p>MW</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span>Minimum Demand</span>
+            </div>
+
+            <h2 id="historicalMinDemand">—</h2>
+            <p>MW</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- DAILY DEMAND TREND -->
+    <div class="panel"
+         style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Daily Electricity Demand Trend</h3>
+                <p>Historical daily peak electricity demand</p>
+            </div>
+        </div>
+
+        <div class="chart-container large-chart">
+            <canvas id="historicalChart"></canvas>
+
+            <div class="chart-empty" id="historicalChartEmpty">
+                Loading historical demand...
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MONTHLY DEMAND ANALYSIS -->
+    <div class="panel"
+         style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Monthly Average Demand</h3>
+                <p>Compare average electricity demand across months</p>
+            </div>
+        </div>
+
+        <div style="position:relative;height:350px;">
+            <canvas id="historicalMonthlyChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- WEEKDAY DEMAND ANALYSIS -->
+    <div class="panel"
+         style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Day-of-Week Demand Analysis</h3>
+                <p>Average electricity demand by weekday</p>
+            </div>
+        </div>
+
+        <div style="position:relative;height:350px;">
+            <canvas id="historicalWeekdayChart"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- DATASET INFORMATION -->
+    <div class="panel"
+         style="padding:22px;margin-top:20px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Historical Dataset Information</h3>
+                <p>Coverage of the selected historical records</p>
+            </div>
+        </div>
+
+        <p>
+            <strong>Selected date range:</strong>
+            <span id="historicalDateRange">—</span>
+        </p>
+
+        <p style="color:#777;font-size:13px;margin-top:12px;">
+            The analysis uses available daily demand observations.
+            Missing dates are not filled with fabricated demand values.
+        </p>
+
+    </div>
+
+</section>
 
 
             <!-- ==================================================
@@ -735,118 +1090,154 @@
             
             
            
-<!-- RISK MONITORING PAGE -->
+<!-- ==================================================
+     5. RISK MONITORING PAGE
+================================================== -->
 <section class="page-section" id="risk">
 
     <div class="page-intro">
         <h2>Risk Monitoring</h2>
         <p>
             Monitor predicted electricity demand against historical
-            demand thresholds to identify potential risks.
+            high-demand and critical-demand thresholds.
         </p>
     </div>
 
-    <div class="panel">
-
+    <div class="panel" style="padding:24px;margin-bottom:20px;">
         <div class="panel-header">
             <div>
-                <h3>Demand Risk Monitoring</h3>
-                <p>Historical threshold-based risk classification</p>
+                <h3>Current Demand Risk Assessment</h3>
+                <p>Risk classification from the saved forecast and historical thresholds</p>
             </div>
         </div>
 
-        <div id="riskPageContent" class="risk-content">
-            <div class="empty-state">
-                Loading demand risk assessment...
+        <!-- app.js fills this element using /api/risk/latest -->
+        <div id="riskPageContent" class="risk-content" aria-live="polite">
+            <div class="empty-state">Loading demand risk assessment...</div>
+        </div>
+    </div>
+
+    <div class="panel" style="padding:22px;margin-bottom:20px;">
+        <div class="panel-header">
+            <div>
+                <h3>Understanding Risk Levels</h3>
+                <p>Interpretation of the historical threshold-based categories</p>
             </div>
         </div>
 
+        <div class="risk-page-grid">
+            <article class="risk-level-card">
+                <span class="risk-level-label risk-level-normal">NORMAL</span>
+                <h4>Within historical range</h4>
+                <p>Predicted demand is below the historical high-demand threshold. Continue routine monitoring and planned operations.</p>
+            </article>
+
+            <article class="risk-level-card">
+                <span class="risk-level-label risk-level-high">HIGH</span>
+                <h4>Elevated demand</h4>
+                <p>Predicted demand reaches or exceeds the historical high-demand threshold. Review demand trends and operational readiness.</p>
+            </article>
+
+            <article class="risk-level-card">
+                <span class="risk-level-label risk-level-critical">CRITICAL</span>
+                <h4>Very high historical demand</h4>
+                <p>Predicted demand reaches or exceeds the historical critical-demand threshold. Prioritise closer monitoring and escalation to responsible operators.</p>
+            </article>
+        </div>
+
+        <div class="risk-page-note">
+            <strong>Important:</strong> These thresholds are derived from this project's historical dataset. They are analytical reference levels, not official grid-security limits, emergency thresholds, or real-time system alerts.
+        </div>
     </div>
 
 </section>
 
 
-
-
-
-
-            
-
-<!-- ENERGY ADVISORY PAGE -->
+<!-- ==================================================
+     6. ENERGY ADVISORY PAGE
+================================================== -->
 <section class="page-section" id="advisory">
 
     <div class="page-intro">
         <h2>Energy Advisory</h2>
         <p>
-            Demand-management recommendations based on predicted
-            electricity demand and historical risk classification.
+            Review rule-based recommendations generated from the
+            predicted demand and historical risk classification.
         </p>
     </div>
 
-    <div class="panel" style="padding:24px;">
-
+    <div class="panel" style="padding:24px;margin-bottom:20px;">
         <div class="panel-header">
             <div>
                 <h3>Energy Recommendation Center</h3>
-                <p>Rule-based demand advisory system</p>
+                <p>Recommended action based on the current risk assessment</p>
             </div>
-
-            <span class="advisory-icon">✧</span>
+            <span class="advisory-icon" aria-hidden="true">✧</span>
         </div>
 
-        <div style="margin-top:24px;">
+        <!-- app.js fills this element using the risk API response -->
+        <div id="advisoryPageContent"
+             class="advisory-content"
+             aria-live="polite"
+             style="margin-top:18px;padding:18px;border-radius:10px;background:#fff9df;line-height:1.8;">
+            Loading energy recommendations...
+        </div>
+    </div>
 
-            <h3>Recommended Action</h3>
-
-            <div id="advisoryPageContent"
-                 class="advisory-content"
-                 style="margin-top:14px;padding:18px;
-                        border-radius:10px;background:#fff9df;
-                        line-height:1.8;">
-
-                Loading energy recommendations...
-
+    <div class="panel" style="padding:22px;margin-bottom:20px;">
+        <div class="panel-header">
+            <div>
+                <h3>Advisory Guidance by Risk Level</h3>
+                <p>Examples of planning actions represented by the rule-based advisory</p>
             </div>
-
         </div>
 
-        <div style="margin-top:28px;
-                    border-top:1px solid #eeeeee;
-                    padding-top:20px;">
+        <div class="advisory-rule-grid">
+            <article class="advisory-rule-card">
+                <strong>Normal demand</strong>
+                <p>Continue routine monitoring, follow the planned operating schedule, and review the latest available demand observations.</p>
+            </article>
 
-            <h3>Recommendation Methodology</h3>
+            <article class="advisory-rule-card">
+                <strong>High demand</strong>
+                <p>Review expected demand peaks, check operational readiness, and consider non-disruptive demand-management measures where appropriate.</p>
+            </article>
 
-            <p style="color:#666;line-height:1.8;margin-top:12px;">
+            <article class="advisory-rule-card">
+                <strong>Critical demand</strong>
+                <p>Increase monitoring frequency and escalate the assessment to the responsible energy or grid operations team for review.</p>
+            </article>
+        </div>
+    </div>
 
-                Recommendations are generated using predefined rules
-                that evaluate predicted electricity demand against
-                historical high-demand and critical-demand thresholds.
-                They are advisory suggestions intended to support
-                energy planning and monitoring.
-
-            </p>
-
+    <div class="panel" style="padding:22px;">
+        <div class="panel-header">
+            <div>
+                <h3>Recommendation Methodology and Limitations</h3>
+                <p>How the advisory output should be interpreted</p>
+            </div>
         </div>
 
-        <div style="margin-top:18px;">
+        <p style="color:#666;line-height:1.8;margin-top:12px;">
+            The advisory is generated using predefined rules that compare
+            predicted electricity demand with the project's historical
+            high-demand and critical-demand thresholds. The output is intended
+            to support academic analysis, energy planning and monitoring.
+        </p>
 
-            <small style="color:#888;line-height:1.7;">
-
-                These recommendations do not automatically control
-                electrical equipment or guarantee energy savings.
-
-            </small>
-
+        <div class="advisory-disclaimer">
+            <strong>Limitations:</strong> The underlying dataset ends on
+            18 September 2024. This dashboard is a historical demonstration,
+            not a live grid-monitoring service or a 2026 operational forecast.
+            The recommendations do not automatically control electrical
+            equipment, replace decisions by qualified operators, or guarantee
+            energy savings.
         </div>
-
     </div>
 
 </section>
 
 
-
-
-            
 <!-- ==================================================
      7. MODEL INSIGHTS PAGE
 ================================================== -->

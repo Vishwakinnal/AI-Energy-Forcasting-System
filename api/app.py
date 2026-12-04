@@ -777,6 +777,449 @@ def weather_analytics():
 
 
 # ==================================================
+# API: MULTIPLE DATA-DRIVEN ENERGY RECOMMENDATIONS
+# ==================================================
+
+def build_energy_recommendations():
+    """
+    Generate multiple recommendations using actual historical
+    electricity demand, weather, forecast and risk information.
+    """
+
+    data = read_csv_file(CLEANED_DATA_PATH)
+
+    date_column = find_column(data, ["DATE", "date"])
+    demand_column = find_column(
+        data, ["POWER_DEMAND", "power_demand"]
+    )
+
+    if date_column is None or demand_column is None:
+        raise ValueError(
+            "DATE or POWER_DEMAND column is missing."
+        )
+
+    data[date_column] = pd.to_datetime(
+        data[date_column], errors="coerce"
+    )
+
+    data[demand_column] = pd.to_numeric(
+        data[demand_column], errors="coerce"
+    )
+
+    data = data.dropna(
+        subset=[date_column, demand_column]
+    ).sort_values(date_column)
+
+    if data.empty:
+        raise ValueError("No valid historical data available.")
+
+    demand = data[demand_column]
+
+    average_demand = float(demand.mean())
+    maximum_demand = float(demand.max())
+    minimum_demand = float(demand.min())
+
+    # Load forecast and risk information.
+    forecast = get_latest_forecast()
+    risk = get_latest_risk()
+
+    predicted = forecast.get("predicted_demand_mw")
+
+    if predicted is None:
+        predicted = risk.get("predicted_demand_mw")
+
+    predicted = safe_float(predicted)
+
+    high_threshold = safe_float(
+        risk.get("high_threshold_mw")
+    )
+
+    critical_threshold = safe_float(
+        risk.get("critical_threshold_mw")
+    )
+
+    recommendations = []
+
+    def add_recommendation(
+        category,
+        priority,
+        title,
+        message,
+        reason,
+        metric=None
+    ):
+        recommendations.append({
+            "id": len(recommendations) + 1,
+            "category": category,
+            "priority": priority,
+            "title": title,
+            "message": message,
+            "reason": reason,
+            "metric": metric
+        })
+
+    # --------------------------------------------------
+    # 1. DEMAND RISK RECOMMENDATIONS
+    # --------------------------------------------------
+
+    if predicted is not None:
+
+        if (
+            critical_threshold is not None
+            and predicted >= critical_threshold
+        ):
+            add_recommendation(
+                "Demand Risk",
+                "Critical",
+                "Prepare a high-demand response plan",
+                "The predicted demand has reached or exceeded "
+                "the historical critical-demand threshold. "
+                "Review demand-management plans and increase monitoring.",
+                "The prediction is being compared with the "
+                "critical threshold in the risk dataset.",
+                f"Predicted: {predicted:.2f} MW"
+            )
+
+        elif (
+            high_threshold is not None
+            and predicted >= high_threshold
+        ):
+            add_recommendation(
+                "Demand Risk",
+                "High",
+                "Increase demand monitoring",
+                "Predicted demand has reached the historical "
+                "high-demand threshold. Review expected demand "
+                "and prepare appropriate planning measures.",
+                "The prediction is above the historical "
+                "high-demand threshold.",
+                f"Predicted: {predicted:.2f} MW"
+            )
+
+        else:
+            add_recommendation(
+                "Demand Risk",
+                "Normal",
+                "Continue routine demand monitoring",
+                "Predicted demand is within the normal historical "
+                "range. Continue routine monitoring and planned "
+                "energy operations.",
+                "Predicted demand is below the historical "
+                "high-demand threshold.",
+                f"Predicted: {predicted:.2f} MW"
+            )
+
+    else:
+        add_recommendation(
+            "Demand Risk",
+            "Information",
+            "Forecast unavailable",
+            "A valid forecast could not be obtained. "
+            "Use historical demand information for planning.",
+            "The forecast value is missing or invalid."
+        )
+
+    # --------------------------------------------------
+    # 2. HISTORICAL PEAK DEMAND
+    # --------------------------------------------------
+
+    peak_row = data.loc[demand.idxmax()]
+
+    peak_date = peak_row[date_column].strftime("%Y-%m-%d")
+
+    add_recommendation(
+        "Historical Analysis",
+        "Planning",
+        "Prepare for historical peak-demand periods",
+        "Review historical peak-demand periods when preparing "
+        "future energy-management plans.",
+        "This recommendation uses the highest recorded "
+        "electricity demand in the dataset.",
+        f"Maximum: {maximum_demand:.2f} MW on {peak_date}"
+    )
+
+    # --------------------------------------------------
+    # 3. WEEKDAY DEMAND ANALYSIS
+    # --------------------------------------------------
+
+    weekday_data = data.copy()
+
+    weekday_data["WEEKDAY"] = (
+        weekday_data[date_column].dt.day_name()
+    )
+
+    weekday_average = (
+        weekday_data.groupby("WEEKDAY")[demand_column].mean()
+    )
+
+    if not weekday_average.empty:
+
+        highest_weekday = weekday_average.idxmax()
+
+        weekday_value = float(
+            weekday_average.max()
+        )
+
+        add_recommendation(
+            "Weekly Pattern",
+            "Planning",
+            "Plan using weekday demand patterns",
+            f"{highest_weekday} has the highest average "
+            "electricity demand in the historical dataset. "
+            "Consider this pattern during weekly planning.",
+            "Based on average historical demand grouped by weekday.",
+            f"{highest_weekday}: {weekday_value:.2f} MW"
+        )
+
+    # --------------------------------------------------
+    # 4. MONTHLY DEMAND ANALYSIS
+    # --------------------------------------------------
+
+    monthly_data = data.copy()
+
+    monthly_data["MONTH"] = (
+        monthly_data[date_column].dt.month
+    )
+
+    monthly_average = (
+        monthly_data.groupby("MONTH")[demand_column].mean()
+    )
+
+    if not monthly_average.empty:
+
+        highest_month = int(monthly_average.idxmax())
+
+        month_name = pd.Timestamp(
+            year=2000,
+            month=highest_month,
+            day=1
+        ).strftime("%B")
+
+        month_value = float(monthly_average.max())
+
+        add_recommendation(
+            "Seasonal Analysis",
+            "Planning",
+            "Review higher-demand months",
+            f"{month_name} has the highest average demand "
+            "among the calendar months represented in the dataset. "
+            "Consider this pattern in energy planning.",
+            "Based on historical monthly average electricity demand.",
+            f"{month_name}: {month_value:.2f} MW"
+        )
+
+    # --------------------------------------------------
+    # 5. WEATHER AND ELECTRICITY DEMAND
+    # --------------------------------------------------
+
+    weather_variables = [
+        ("temp", "Temperature"),
+        ("feelslike", "Feels-like temperature"),
+        ("tempmax", "Maximum temperature"),
+        ("tempmin", "Minimum temperature"),
+        ("humidity", "Humidity"),
+        ("windspeed", "Wind speed"),
+        ("solarradiation", "Solar radiation"),
+        ("precip", "Precipitation"),
+        ("cloudcover", "Cloud cover"),
+        ("uvindex", "UV index")
+    ]
+
+    correlations = []
+
+    for column_name, label in weather_variables:
+
+        weather_column = find_column(
+            data, [column_name]
+        )
+
+        if weather_column is None:
+            continue
+
+        weather_data = data[
+            [demand_column, weather_column]
+        ].copy()
+
+        weather_data[weather_column] = pd.to_numeric(
+            weather_data[weather_column],
+            errors="coerce"
+        )
+
+        weather_data = weather_data.dropna()
+
+        if len(weather_data) < 10:
+            continue
+
+        correlation = weather_data[
+            demand_column
+        ].corr(weather_data[weather_column])
+
+        if pd.notna(correlation):
+
+            correlations.append({
+                "name": label,
+                "correlation": float(correlation),
+                "records": len(weather_data)
+            })
+
+    if correlations:
+
+        strongest = max(
+            correlations,
+            key=lambda item: abs(item["correlation"])
+        )
+
+        add_recommendation(
+            "Weather Analysis",
+            "Information",
+            "Monitor weather-demand relationships",
+            f"{strongest['name']} has the strongest absolute "
+            "linear correlation with electricity demand among "
+            "the available weather variables. Review this "
+            "relationship during historical analysis.",
+            "Correlation indicates statistical association, "
+            "not proof that weather caused demand changes.",
+            f"Correlation: {strongest['correlation']:.3f}"
+        )
+
+    # --------------------------------------------------
+    # 6. FORECAST VS HISTORICAL AVERAGE
+    # --------------------------------------------------
+
+    if predicted is not None:
+
+        difference = predicted - average_demand
+
+        if difference > 0:
+            comparison = (
+                f"{difference:.2f} MW above the historical average"
+            )
+        elif difference < 0:
+            comparison = (
+                f"{abs(difference):.2f} MW below the historical average"
+            )
+        else:
+            comparison = "equal to the historical average"
+
+        add_recommendation(
+            "Demand Comparison",
+            "Information",
+            "Compare forecast with historical average",
+            f"The predicted demand is {comparison}. "
+            "Use this comparison as additional planning context.",
+            "Compares the forecast with the average of valid "
+            "historical demand observations.",
+            f"Historical average: {average_demand:.2f} MW"
+        )
+
+    # --------------------------------------------------
+    # 7. MODEL ACCURACY AWARENESS
+    # --------------------------------------------------
+
+    try:
+
+        comparison_data = read_csv_file(
+            LINEAR_COMPARISON_PATH
+        )
+
+        model_column = find_column(
+            comparison_data, ["model"]
+        )
+
+        mae_column = find_column(
+            comparison_data, ["mae"]
+        )
+
+        if model_column is not None and mae_column is not None:
+
+            ridge_data = comparison_data[
+                comparison_data[model_column]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+                == "ridge regression"
+            ]
+
+            if not ridge_data.empty:
+
+                ridge_mae = safe_float(
+                    ridge_data.iloc[0][mae_column]
+                )
+
+                if ridge_mae is not None:
+
+                    add_recommendation(
+                        "Model Awareness",
+                        "Information",
+                        "Consider forecast prediction error",
+                        "A forecast is an estimate, not an exact "
+                        "future measurement. Consider the model's "
+                        "historical test error when interpreting it.",
+                        "Based on Ridge Regression's existing "
+                        "chronological holdout evaluation.",
+                        f"Ridge MAE: {ridge_mae:.2f} MW"
+                    )
+
+    except Exception:
+        pass
+
+    # --------------------------------------------------
+    # FINAL RESPONSE
+    # --------------------------------------------------
+
+    return {
+        "status": "success",
+        "dataset": "Delhi Daily Electricity Demand and Weather",
+        "total_records": int(len(data)),
+
+        "date_range": {
+            "start": data[date_column].min().strftime("%Y-%m-%d"),
+            "end": data[date_column].max().strftime("%Y-%m-%d")
+        },
+
+        "summary": {
+            "average_demand_mw": round(average_demand, 2),
+            "maximum_demand_mw": round(maximum_demand, 2),
+            "minimum_demand_mw": round(minimum_demand, 2),
+            "predicted_demand_mw": predicted,
+            "high_threshold_mw": high_threshold,
+            "critical_threshold_mw": critical_threshold,
+            "risk_level": risk.get("risk_level", "Unavailable")
+        },
+
+        "recommendation_count": len(recommendations),
+        "recommendations": recommendations,
+
+        "disclaimer": (
+            "These recommendations are rule-based planning "
+            "suggestions derived from historical data. The dataset "
+            "ends on 2024-09-18. They are not live grid instructions, "
+            "official safety limits, automated equipment controls, "
+            "or validated energy-saving guarantees."
+        )
+    }
+
+
+@app.route("/api/advisory/recommendations")
+def advisory_recommendations():
+
+    try:
+        result = build_energy_recommendations()
+        return jsonify(result)
+
+    except FileNotFoundError as error:
+        return jsonify({
+            "status": "error",
+            "error": str(error)
+        }), 404
+
+    except Exception as error:
+        return jsonify({
+            "status": "error",
+            "error": str(error)
+        }), 500
+
+# ==================================================
 # API: MODEL INSIGHTS
 # ==================================================
 
