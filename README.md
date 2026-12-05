@@ -1,250 +1,451 @@
-# AI Smart Energy Forecasting
+# AI-Powered Smart Energy Forecasting and Optimization Platform Using Machine Learning
 
-A local forecasting and analytics prototype for daily peak electricity demand in Delhi, India. The project combines historical demand and weather data, time-series feature engineering, regression model experiments, a one-day-ahead forecast, heuristic demand-risk labels, and a Flask dashboard/API.
+## 1. Project Overview
 
-> **Data freshness:** The supplied dataset ends on **2024-09-18**. The checked-in forecast is for **2024-09-19**. The application does not retrieve live demand or weather and does not automatically refresh these files.
+The **AI-Powered Smart Energy Forecasting and Optimization Platform Using Machine Learning** is a machine-learning-based electricity demand forecasting system designed to analyze historical electricity consumption and weather conditions to predict next-day peak electricity demand.
 
-## What the project does
+The project uses historical electricity demand, weather variables, time-series feature engineering, and machine-learning algorithms to estimate electricity demand and classify forecast demand into risk categories.
 
-1. Audits and cleans daily electricity-demand and weather records.
-2. Builds a leakage-aware supervised dataset from historical lags, rolling statistics, and calendar features.
-3. Compares linear, baseline, ensemble, and neural-network regressors with chronological evaluation.
-4. Trains a production Ridge Regression pipeline and saves the model and its feature schema.
-5. Can generate a forecast for one day after the latest observed date and classify the result as Normal, High, or Critical demand.
-6. Serves historical summaries, forecast artifacts, risk information, weather analytics, recommendations, and model experiment results through Flask and a browser dashboard.
+A Flask-based web application provides a dashboard for visualizing historical demand, forecast information, model insights, weather analytics, and demand-risk advisories.
 
-The “optimization” part of the project name currently means rule-based planning recommendations. The software does not optimize electricity dispatch, control equipment, issue live grid instructions, or guarantee energy savings.
+The system is developed as an academic project to demonstrate the application of machine learning, time-series analysis, data analytics, and web technologies in energy-demand forecasting.
 
-For a component-level description and system diagram, see [docs/architecture.md](docs/architecture.md). The longer implementation plan is in [docs/implementationpan.md](docs/implementationpan.md).
+**Important:** The current implementation uses historical data and saved forecast artifacts. It does not provide live electricity data ingestion or automatic real-time forecasting.
 
-## Current project snapshot
+## 2. Project Objectives
 
-The checked-in reports describe the following data and model artifacts:
+- Analyze historical electricity demand and weather data.
+- Perform data cleaning and preprocessing.
+- Develop time-series features for one-day-ahead demand forecasting.
+- Implement and compare multiple machine-learning models.
+- Evaluate forecasting performance using MAE, RMSE, and R².
+- Develop a production Ridge Regression model.
+- Classify predicted demand using historical demand thresholds.
+- Develop an interactive web dashboard using Flask, HTML, CSS, and JavaScript.
+- Present demand trends, forecast results, model comparisons, and risk advisories.
 
-| Item | Current recorded value |
-|---|---:|
-| Raw observations | 870 daily records |
-| Raw date span | 2022-05-01 to 2024-09-18 |
-| Cleaned records | 857; 13 zero-demand rows excluded |
-| Supervised feature rows | 676 |
-| Production feature count | 28 |
-| Production algorithm | Ridge Regression, `alpha=0.1`, with `StandardScaler` |
-| Saved production model training range | 2022-05-15 to 2024-09-18 |
-| Saved forecast | 4,772.77 MW for 2024-09-19 |
-| Saved risk classification | Normal; thresholds 6,426.1 MW (90th percentile) and 6,780.1 MW (95th percentile) |
+## 3. Dataset Description
 
-The saved Ridge comparison reports a chronological holdout **MAE of 287.53 MW, RMSE of 357.08 MW, and R² of 0.827** in `outputs/reports/linear_model_comparison.csv`. These are experiment results from a historical split, not a promise of future accuracy. `models/production_model.joblib` is separately trained on all 676 available feature rows, so its metadata does not represent a fresh independent test.
+The project uses a historical Delhi electricity peak-demand dataset containing electricity demand and associated weather information.
 
-Other checked-in holdout comparisons include a naive previous-day baseline (MAE 297.38 MW, RMSE 382.12 MW, R² 0.802), Linear Regression (MAE 287.97 MW, RMSE 357.68 MW, R² 0.827), Random Forest (MAE 488.46 MW, RMSE 607.27 MW, R² 0.500), and HistGradientBoosting (MAE 489.84 MW, RMSE 609.99 MW, R² 0.496). Cross-validation results are stored separately in `outputs/reports/linear_cv_results.csv` and `outputs/reports/advanced_cv_results.csv`; do not compare a CV score and a holdout score as if they were the same evaluation.
+### Dataset Details
 
-## Repository map
+| Parameter | Description |
+|---|---|
+| Dataset | Delhi Peak Power Demand with Weather Conditions |
+| Date range | 01 May 2022 – 18 September 2024 |
+| Original records | 870 |
+| Original columns | 35 |
+| Target variable | POWER_DEMAND |
+| Target unit | MW |
+| Cleaned records | 857 |
+| Forecast horizon | One day ahead |
+
+### Input Attributes
+
+- DATE – Daily observation date.
+- POWER_DEMAND – Daily peak electricity demand in MW.
+- Temperature
+- Humidity
+- Precipitation
+- Wind speed
+- Solar radiation
+
+Other source metadata fields are removed where they are not required for modelling.
+
+## 4. Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Programming language | Python |
+| Data processing | Pandas, NumPy |
+| Machine learning | Scikit-learn |
+| Model serialization | Joblib |
+| Backend | Flask |
+| Frontend | HTML, CSS, JavaScript |
+| Data visualization | Matplotlib, Seaborn, Plotly |
+| Development environment | Visual Studio Code |
+| Version control | Git and GitHub |
+
+The implemented dashboard uses Flask with HTML, CSS, and JavaScript. Streamlit is listed among the dependencies but is not the active dashboard framework.
+
+## 5. System Architecture
+
+The system consists of the following major components:
+
+1. **Data Collection:** Loads the historical electricity demand and weather dataset.
+2. **Data Preprocessing:** Cleans records, validates dates, handles invalid values, and prepares the dataset.
+3. **Feature Engineering:** Creates historical demand, weather, rolling statistical, and calendar features.
+4. **Model Development:** Trains and compares machine-learning models.
+5. **Forecast Generation:** Uses the saved production Ridge Regression model to generate a one-day-ahead forecast.
+6. **Risk Analysis:** Compares forecast demand against historical demand thresholds.
+7. **Dashboard:** Displays historical demand, forecast results, model insights, weather analytics, and recommendations.
+
+The processing and serving layers communicate through generated CSV artifacts. The Flask API reads the saved artifacts; it does not independently load the production model and generate a fresh prediction for every request.
+
+### 5.1 System Context Diagram
+
+The System Context Diagram illustrates the interaction between the external data source, the Smart Energy Forecasting Platform, its machine-learning forecasting component, and the end user.
+
+It provides a high-level representation of how historical electricity demand and weather data enter the system, how the platform processes the information, and how forecast results, demand-risk classifications, and analytical insights are presented through the web dashboard.
+
+**Figure 1: System Context Diagram of the Proposed Smart Energy Forecasting Platform**
+
+![System Context Diagram](docs/architecture.md)
+
+*Note: The image path above assumes that the existing diagram is saved as `system_context_diagram.png` inside the `docs` folder. If its actual filename or location differs, update the image path accordingly.*
+
+### 5.2 System Workflow
+
+The major processing workflow is:
+
+1. Historical demand and weather data are loaded.
+2. Data preprocessing is performed.
+3. Time-series and weather features are generated.
+4. Machine-learning models are trained and evaluated.
+5. The selected production model generates the next-day forecast.
+6. Historical demand thresholds are used for risk classification.
+7. Forecast and analytical results are stored as output artifacts.
+8. The Flask dashboard displays the generated information.
+
+## 6. Data Preprocessing and Feature Engineering
+
+The preprocessing module performs:
+
+- Column-name normalization.
+- Date and target-variable validation.
+- Data-type conversion.
+- Removal of invalid records.
+- Exclusion of zero and non-positive demand records.
+- Sorting of observations chronologically.
+- Generation of cleaning reports.
+
+The feature-engineering module creates 28 input features.
+
+### Demand Features
+
+- DEMAND_LAG_1
+- DEMAND_LAG_2
+- DEMAND_LAG_3
+- DEMAND_LAG_7
+- DEMAND_LAG_14
+- DEMAND_ROLLING_MEAN_7
+- DEMAND_ROLLING_MEAN_14
+- DEMAND_ROLLING_STD_7
+
+### Calendar Features
+
+- MONTH
+- DAY_OF_WEEK
+- DAY_OF_YEAR
+- IS_WEEKEND
+- MONTH_SIN
+- MONTH_COS
+- WEEKDAY_SIN
+- WEEKDAY_COS
+- DAY_OF_YEAR_SIN
+- DAY_OF_YEAR_COS
+
+### Weather Features
+
+Historical lag and rolling-average features are created for:
+
+- Temperature
+- Humidity
+- Precipitation
+- Wind speed
+- Solar radiation
+
+Rolling features use shifted historical observations to avoid using target-day information.
+
+The final supervised feature dataset contains the target variable and the 28 engineered model features.
+
+## 7. Machine-Learning Models
+
+The project evaluates multiple forecasting approaches:
+
+| Model | Purpose |
+|---|---|
+| Naive Forecast | Uses the previous day's demand as the prediction |
+| Seasonal Naive | Uses historical seasonal demand |
+| Linear Regression | Provides a linear modelling baseline |
+| Ridge Regression | Regularized linear forecasting model |
+| Random Forest | Ensemble-based nonlinear forecasting |
+| Extra Trees | Randomized tree ensemble |
+| HistGradientBoosting | Gradient-boosted tree model |
+| MLP Regressor | Neural-network-based regression |
+
+### Production Model
+
+The selected production model is **Ridge Regression with alpha = 0.1**, implemented using a Scikit-learn pipeline.
+
+The pipeline contains:
+
+1. StandardScaler
+2. Ridge Regression
+
+The production model is trained using all 676 available feature rows and saved as:
+
+`models/production_model.joblib`
+
+The ordered model feature names are saved separately. Production training on all available rows is intended for artifact generation and is not an independent performance evaluation.
+
+## 8. Model Evaluation
+
+The models are evaluated using chronological holdout comparisons.
+
+The following results are recorded in the repository's model-comparison reports:
+
+| Model | MAE (MW) | RMSE (MW) | R² |
+|---|---:|---:|---:|
+| Naive Forecast | 297.38 | 382.12 | 0.802 |
+| Linear Regression | 287.97 | 357.68 | 0.827 |
+| Random Forest | 488.46 | 607.27 | 0.500 |
+| HistGradientBoosting | 489.84 | 609.99 | 0.496 |
+
+### Evaluation Interpretation
+
+- Linear Regression achieved lower MAE and RMSE than the Naive baseline in the reported comparison.
+- Random Forest and HistGradientBoosting performed less effectively on this particular holdout split.
+- Cross-validation results are maintained separately from chronological holdout results.
+- Cross-validation and holdout scores should not be treated as directly interchangeable.
+
+The saved production model is fitted on all available feature rows, so its training metadata should not be presented as an independent test result.
+
+## 9. Forecasting and Demand-Risk Analysis
+
+The forecasting module generates a one-day-ahead electricity demand prediction using the latest available historical observations.
+
+The risk-advisory module classifies predicted demand using historical demand quantiles.
+
+The thresholds are calculated using the first 80% of chronologically ordered engineered observations:
+
+- High-demand threshold: 90th percentile.
+- Critical-demand threshold: 95th percentile.
+
+These thresholds are historical statistical indicators. They are not official electricity-grid capacity limits or safety thresholds.
+
+The system generates risk categories and advisory messages to support demand monitoring and planning.
+
+## 10. Dashboard Features
+
+The Flask-based dashboard provides the following functionality:
+
+1. **Demand Overview:** Displays historical demand summaries and important demand indicators.
+2. **Demand History:** Visualizes historical electricity demand.
+3. **Forecast:** Displays the saved next-day demand prediction.
+4. **Risk Monitoring:** Shows risk categories, thresholds, and advisory messages.
+5. **Weather Analytics:** Presents historical weather statistics and weather-demand relationships.
+6. **Model Insights:** Displays saved model comparison and evaluation results.
+7. **Recommendations:** Generates rule-based demand-management recommendations using historical and saved forecast information.
+
+The dashboard frontend is developed using HTML, CSS, and JavaScript, while Flask handles backend routes and JSON API responses.
+
+## 11. Repository Structure
 
 ```text
-api/app.py                    Flask dashboard and JSON API
-app/templates/                Dashboard HTML
-app/static/                   Dashboard CSS, JavaScript, and images
-data/raw/                     Original demand/weather dataset and description
-data/processed/               Cleaned and engineered datasets
-docs/                         Architecture and implementation documentation
-models/                       Production and experimental model artifacts
-outputs/                      Audit reports, experiment reports, charts, predictions
-src/data/                     Raw data inspection and cleaning
-src/features/                 Time-series feature engineering
-src/models/                   Model experiments, evaluation, training, forecasting
-src/analytics/                EDA and demand-risk advisory logic
-src/utils/config.py           Shared project paths and column configuration
-tests/                        Test module placeholders
-requirements.txt              Unpinned Python dependencies
-run.py                        Empty; no pipeline CLI is implemented
+AI_Smart_Energy_Forecasting/
+│
+├── api/
+│   └── app.py
+│
+├── app/
+│   ├── templates/
+│   └── static/
+│       ├── css/
+│       ├── js/
+│       └── images/
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── docs/
+│   ├── system_context_diagram.png
+│   └── project documentation
+│
+├── models/
+│
+├── outputs/
+│   ├── figures/
+│   ├── predictions/
+│   └── reports/
+│
+├── src/
+│   ├── data/
+│   ├── features/
+│   ├── models/
+│   ├── analytics/
+│   └── utils/
+│
+├── tests/
+│
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── run.py
 ```
 
-`app/dashboard.py` is also empty. The active web application is `api/app.py`.
+Note: The diagram filename shown above is an example. Use the actual filename of your existing diagram. `run.py` and `app/dashboard.py` are currently empty. The active Flask application is `api/app.py`.
 
-## Data and feature design
+## 12. Installation and Execution
 
-### Input
+### Prerequisites
 
-The bundled input is `data/raw/df_final.csv`, described by `data/raw/power.txt`. The required columns are:
+- Python 3
+- Git
+- Visual Studio Code (recommended)
 
-- `DATE`: daily observation date.
-- `POWER_DEMAND`: daily peak electricity demand in MW.
+### Clone the Repository
 
-Other columns contain weather and source metadata. The raw audit report records two missing calendar dates and 13 zero-demand records. Cleaning does not modify the raw CSV, does not synthesize missing days, and saves excluded invalid/zero-demand records under `outputs/`.
-
-### Cleaning output
-
-`src/data/preprocess.py` writes `data/processed/cleaned_daily_data.csv` and the reports `outputs/cleaning_report.txt`, `outputs/excluded_invalid_records.csv`, and `outputs/excluded_zero_demand_records.csv`. It strips column-name whitespace, validates the date and target columns, converts their types, excludes invalid rows and non-positive demand, removes selected source metadata fields, and sorts the remaining records by date.
-
-### Feature output
-
-`src/features/feature_engineering.py` writes `data/processed/feature_dataset.csv` and `outputs/feature_engineering_report.txt`. It creates 28 model features:
-
-- Demand lags: 1, 2, 3, 7, and 14 days.
-- Demand rolling mean: 7 and 14 days; rolling standard deviation: 7 days.
-- Calendar values: month, weekday, day of year, weekend flag, and cyclical encodings for month, weekday, and day of year.
-- For temperature, humidity, precipitation, wind speed, and solar radiation: previous-day value and three-day historical rolling mean.
-
-Demand and weather rolling features shift observations by one day before aggregation. Missing demand dates remain missing in the calendar reindex; rows without a complete target/features are omitted from the supervised table. The output is intended for one-day-ahead forecasting and does not use target-day weather.
-
-## Architecture and workflow
-
-The processing and serving layers exchange files. Training and forecasting are standalone Python modules; Flask reads their CSV outputs when a dashboard/API request arrives. The API does not load the model or generate a new forecast on demand.
-
-```mermaid
-flowchart LR
-    Raw[data/raw/df_final.csv] --> Clean[src.data.preprocess]
-    Clean --> Daily[data/processed/cleaned_daily_data.csv]
-    Daily --> EDA[src.analytics.eda]
-    EDA --> Reports[outputs/reports and outputs/figures]
-    Daily --> Features[src.features.feature_engineering]
-    Features --> FeatureData[data/processed/feature_dataset.csv]
-    FeatureData --> Experiments[Model experiments and evaluation]
-    Experiments --> ExperimentArtifacts[Metrics, predictions, candidate models]
-    FeatureData --> Production[src.models.train_production]
-    Production --> Artifacts[Production Joblib model and JSON schema/metadata]
-    Daily --> Forecast[src.models.forecast]
-    Artifacts --> Forecast
-    Forecast --> ForecastCSV[outputs/predictions/next_day_forecast.csv]
-    FeatureData --> Risk[src.analytics.risk_advisor]
-    ForecastCSV --> Risk
-    Risk --> RiskCSV[outputs/predictions/demand_risk_advisory.csv]
-    Daily --> API[api/app.py Flask]
-    Reports --> API
-    ForecastCSV --> API
-    RiskCSV --> API
-    API --> UI[Dashboard in app/]
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd AI_Smart_Energy_Forecasting
 ```
 
-### Rebuild the data and report artifacts
+Replace the repository URL with the actual GitHub repository URL.
 
-Run commands from the repository root. Use the same Python environment for all steps.
-
-```powershell
-python -m src.data.inspect_dataset
-python -m src.data.investigate_data
-python -m src.data.preprocess
-python -m src.features.feature_engineering
-python -m src.analytics.eda
-```
-
-### Run model experiments (optional)
-
-These steps write experiment models, prediction CSVs, and comparison reports. They are useful for reproducing the model-insights artifacts but are not prerequisites for fitting the production Ridge model.
-
-```powershell
-python -m src.models.linear_models
-python -m src.models.train
-python -m src.models.tune
-python -m src.models.evaluate
-```
-
-The evaluation module expects model artifacts produced by the relevant experiment scripts. `src/models/final_validation.py` contains additional validation/reporting logic and may depend on generated artifacts; inspect its inputs before running it in a partial workflow.
-
-### Train the production model and refresh the forecast
-
-First rebuild the cleaned and feature datasets if the raw source has changed. Then run:
-
-```powershell
-python -m src.models.train_production
-python -m src.models.verify_production
-python -m src.models.forecast
-python -m src.analytics.risk_advisor
-```
-
-This trains Ridge on all rows in `feature_dataset.csv`, saves the model/schema/metadata, creates a next-day forecast from the latest cleaned observation, and classifies that forecast using historical demand quantiles. Training on all available rows is appropriate for artifact production, but it does not provide an independent performance estimate; use the chronological experiment reports for historical evaluation.
-
-These commands are individual entry points, not a single atomic pipeline. The repository's `run.py` is empty, so the user must run the stages in order. Each stage overwrites its fixed output paths.
-
-## Install and run locally
-
-Python 3 is required. The repository does not pin a tested Python or dependency version, so create an isolated environment and install the listed packages:
+### Create a Virtual Environment
 
 ```powershell
 py -m venv .venv
+```
+
+### Activate the Environment
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+### Install Dependencies
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-If PowerShell blocks environment activation, run the commands through the Python interpreter created inside `.venv`.
+### Run the Flask Application
 
-Start the dashboard and API from the repository root:
+Execute from the repository root:
 
-```powershell
+```bash
 python -m api.app
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The server binds to loopback (`127.0.0.1`) on port `5000` and uses Flask's development server with debug enabled. It is intended for local development, not public deployment. The dashboard reads supplied artifacts; refresh them with the preceding workflow if you need a forecast based on updated data.
+Open the dashboard in a browser:
 
-`requirements.txt` also includes Streamlit, Plotly, and Jupyter packages. The implemented dashboard is Flask + HTML/CSS/JavaScript; Streamlit is not the active web app.
+```text
+http://127.0.0.1:5000
+```
 
-## Flask API
+The application uses Flask's development server and is intended for local development.
 
-All routes are in `api/app.py` and return JSON except `/`, which serves the dashboard HTML.
+## 13. Flask API Endpoints
 
-| Method and path | Description |
-|---|---|
-| `GET /` | Dashboard page. |
-| `GET /api/health` | Confirms the Flask process responds; does not validate artifact freshness. |
-| `GET /api/dashboard/summary` | Summary of cleaned history: count, average, maximum, latest demand, and latest date. |
-| `GET /api/dashboard/demand-history` | Historical date/demand records. Optional `start=YYYY-MM-DD` and `end=YYYY-MM-DD` query parameters filter the series. |
-| `GET /api/forecast/latest` | Reads the saved next-day forecast CSV. |
-| `GET /api/risk/latest` | Reads the saved risk advisory CSV. |
-| `GET /api/weather/analytics` | Computes descriptive weather statistics and weather/demand relationships from cleaned historical data. |
-| `GET /api/advisory/recommendations` | Builds rule-based recommendations from historical data plus saved forecast/risk artifacts. |
-| `GET /api/model/insights` | Reads saved holdout comparisons, CV summaries, and predictions for dashboard model charts. |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Dashboard page |
+| GET | `/api/health` | Backend health status |
+| GET | `/api/dashboard/summary` | Historical demand summary |
+| GET | `/api/dashboard/demand-history` | Historical demand records |
+| GET | `/api/forecast/latest` | Latest saved forecast |
+| GET | `/api/risk/latest` | Latest saved risk advisory |
+| GET | `/api/weather/analytics` | Historical weather analytics |
+| GET | `/api/advisory/recommendations` | Rule-based recommendations |
+| GET | `/api/model/insights` | Saved model evaluation insights |
 
-Quick checks after starting the server:
+### API Verification
+
+Example health-check request:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:5000/api/health
-Invoke-RestMethod http://127.0.0.1:5000/api/dashboard/summary
+```
+
+Example forecast request:
+
+```powershell
 Invoke-RestMethod http://127.0.0.1:5000/api/forecast/latest
+```
+
+Example risk request:
+
+```powershell
 Invoke-RestMethod http://127.0.0.1:5000/api/risk/latest
 ```
 
-The forecast, risk, recommendation, and model-insights endpoints depend on their corresponding output CSVs. Missing files produce an error response; the health endpoint can still report success while data artifacts are missing or old.
+The forecast and risk endpoints depend on previously generated output artifacts.
 
-## Important output files
+## 14. Important Project Outputs
 
-| Path | Contents |
+| File | Description |
 |---|---|
-| `data/processed/cleaned_daily_data.csv` | Cleaned observed daily demand and weather. |
-| `data/processed/feature_dataset.csv` | Target plus 28 model features. |
-| `models/production_model.joblib` | Fitted production Ridge pipeline. |
-| `models/production_features.json` | Ordered production feature names expected by the model. |
-| `models/production_metadata.json` | Human-readable algorithm, target, training range, row count, and feature count. |
-| `outputs/reports/linear_model_comparison.csv` | Chronological holdout results for linear models and baselines. |
-| `outputs/reports/advanced_model_comparison.csv` | Chronological holdout results for ensemble models and baseline. |
-| `outputs/reports/linear_cv_results.csv`, `outputs/reports/advanced_cv_results.csv` | Time-series cross-validation summary results. |
-| `outputs/reports/` | EDA, model comparison, tuning, error, and feature-importance reports. |
-| `outputs/figures/` | Demand, weather, prediction, residual, and feature-importance charts. |
-| `outputs/predictions/next_day_forecast.csv` | Latest generated forecast artifact. |
-| `outputs/predictions/demand_risk_advisory.csv` | Forecast risk labels, thresholds, margins, and advisory text. |
-| `outputs/predictions/*test_predictions.csv` | Predictions from historical evaluation runs; not live forecasts. |
+| `data/processed/cleaned_daily_data.csv` | Cleaned historical dataset |
+| `data/processed/feature_dataset.csv` | Engineered model features |
+| `models/production_model.joblib` | Saved production Ridge pipeline |
+| `models/production_features.json` | Ordered production feature names |
+| `models/production_metadata.json` | Production model metadata |
+| `outputs/reports/linear_model_comparison.csv` | Linear-model and baseline comparison |
+| `outputs/reports/advanced_model_comparison.csv` | Advanced-model comparison |
+| `outputs/reports/linear_cv_results.csv` | Linear-model cross-validation results |
+| `outputs/reports/advanced_cv_results.csv` | Advanced-model cross-validation results |
+| `outputs/predictions/next_day_forecast.csv` | Saved next-day forecast |
+| `outputs/predictions/demand_risk_advisory.csv` | Saved demand-risk advisory |
+| `outputs/figures/` | Generated analysis and model charts |
 
-## Risk threshold interpretation
+## 15. Current Limitations
 
-`src/analytics/risk_advisor.py` sorts the engineered data chronologically, uses the first 80% of rows to calculate the 90th-percentile “High” and 95th-percentile “Critical” thresholds, and compares the saved forecast with those values. The thresholds are descriptive historical quantiles, not official grid capacity or safety limits. The generated advice is for planning context only.
+- The dataset contains historical observations only, ending on 18 September 2024.
+- The saved forecast artifact is dated 19 September 2024.
+- The application does not ingest live electricity demand data.
+- Automatic scheduled model retraining is not implemented.
+- The forecast horizon is limited to one day.
+- Weather features are based on historical observations rather than target-day weather forecasts.
+- The Flask API reads saved CSV artifacts instead of performing model inference on each request.
+- The system does not automatically detect stale forecast artifacts.
+- The risk thresholds are historical statistical indicators, not official grid-operational limits.
+- The repository does not currently contain automated test cases in its test modules.
+- Dependency versions are not pinned.
+- The Flask development server is not configured for public production deployment.
 
-## Testing status
+## 16. Future Scope
 
-The repository contains `tests/test_data.py` and `tests/test_models.py`, but both files are currently empty. There are no automated test cases in the checked-in test modules at this time. The presence of `pytest` in `requirements.txt` should not be taken as evidence that the project has passing test coverage.
+Possible future research and development directions include:
 
-## Known limitations
+- Integration of live electricity-demand datasets.
+- Automated forecasting and scheduled model retraining.
+- Integration of weather forecasts.
+- Advanced time-series forecasting models.
+- Improved model validation using additional datasets.
+- Deployment using a production-ready web server.
 
-- No live data ingestion, scheduled jobs, model serving endpoint, or automatic forecast refresh is implemented.
-- Saved data ends 2024-09-18 and the saved forecast is dated 2024-09-19; these artifacts are stale for present-day use.
-- The forecast horizon is fixed at one day and weather inputs are historical observations, not target-day weather forecasts.
-- Flask routes serve CSV artifacts and perform some analytics, but forecast inference itself is a separate script.
-- No freshness check prevents stale artifacts from appearing as the latest forecast.
-- Data, models, and reports are coupled through fixed local paths and CSV schemas; there is no database, artifact versioning, or source checksum.
-- `run.py` and `app/dashboard.py` are empty; no pipeline CLI or separate dashboard module exists.
-- Dependency versions are unpinned. There is no CI, container, deployment configuration, or production WSGI setup in the repository.
-- The app runs with Flask debug mode enabled and has no authentication; keep it local unless it is hardened for deployment.
-- The risk labels are heuristic and are not operational instructions.
+These are possible extensions and are not claimed as implemented project features.
 
-## Project documents
+## 17. Project Team
 
-- [Architecture and component flows](docs/architecture.md)
-- [Implementation plan, data contract, and backlog](docs/implementationpan.md)
+**Department:** Information Science and Engineering
+
+**Institution:** Sir M. Visvesvaraya Institute of Technology, Bengaluru
+
+### Project Members
+
+- Vishwanath C. Kinnal
+- Srujan R. Bhakti
+- Santhosh
+- Putta Hema Durga Sai
+
+## 18. Conclusion
+
+The AI-Powered Smart Energy Forecasting and Optimization Platform Using Machine Learning demonstrates how historical electricity demand and weather information can be processed to develop a machine-learning-based demand forecasting system.
+
+Through data preprocessing, time-series feature engineering, model comparison, Ridge Regression, historical risk analysis, and a Flask-based dashboard, the project provides an integrated platform for electricity-demand analysis and next-day forecasting.
+
+The project demonstrates the practical application of machine learning and web technologies to an energy-management problem while identifying the limitations of historical-data-based forecasting.
+
+---
+
+**Academic Project:** AI-Powered Smart Energy Forecasting and Optimization Platform Using Machine Learning
+
+**Department:** Information Science and Engineering
+
+**Institution:** Sir M. Visvesvaraya Institute of Technology, Bengaluru
