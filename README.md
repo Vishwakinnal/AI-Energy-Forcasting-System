@@ -91,9 +91,31 @@ It provides a high-level representation of how historical electricity demand and
 
 **Figure 1: System Context Diagram of the Proposed Smart Energy Forecasting Platform**
 
-![System Context Diagram](docs/architecture.md)
-
-*Note: The image path above assumes that the existing diagram is saved as `system_context_diagram.png` inside the `docs` folder. If its actual filename or location differs, update the image path accordingly.*
+```mermaid
+flowchart LR
+    Raw[Raw Delhi demand and weather CSV] --> Audit[Dataset inspection and audit scripts]
+    Raw --> Clean[Cleaning and validation]
+    Clean --> CleanCSV[cleaned_daily_data.csv]
+    CleanCSV --> EDA[Exploratory analytics]
+    EDA --> Reports[CSV reports and figures]
+    CleanCSV --> Features[Time-series feature engineering]
+    Features --> FeatureCSV[feature_dataset.csv]
+    FeatureCSV --> Experiments[Chronological model experiments and tuning]
+    Experiments --> Eval[Metrics, predictions, diagnostics]
+    FeatureCSV --> Production[Production Ridge training]
+    Production --> Model[Model, feature schema, metadata]
+    CleanCSV --> Forecast[Next-day feature construction and prediction]
+    Model --> Forecast
+    Forecast --> ForecastCSV[next_day_forecast.csv]
+    FeatureCSV --> Risk[Training-partition demand thresholds]
+    ForecastCSV --> Risk
+    Risk --> RiskCSV[demand_risk_advisory.csv]
+    CleanCSV --> API[Flask API]
+    ForecastCSV --> API
+    RiskCSV --> API
+    Reports --> API
+    API --> Browser[HTML, CSS and JavaScript dashboard]
+```
 
 ### 5.2 System Workflow
 
@@ -261,8 +283,7 @@ AI_Smart_Energy_Forecasting/
 │   └── processed/
 │
 ├── docs/
-│   ├── system_context_diagram.png
-│   └── project documentation
+│   └── architecture.md
 │
 ├── models/
 │
@@ -286,7 +307,7 @@ AI_Smart_Energy_Forecasting/
 └── run.py
 ```
 
-Note: The diagram filename shown above is an example. Use the actual filename of your existing diagram. `run.py` and `app/dashboard.py` are currently empty. The active Flask application is `api/app.py`.
+`run.py` and `app/dashboard.py` are currently empty. The active Flask application is `api/app.py`.
 
 ## 12. Installation and Execution
 
